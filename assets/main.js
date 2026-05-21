@@ -1,80 +1,66 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Initialize Lucide Icons
-    lucide.createIcons();
+    if (window.lucide) {
+        lucide.createIcons();
+    }
 
-    // --- Mobile Navigation ---
+    // Mobile Menu Logic
     const menuToggle = document.getElementById('menuToggle');
     const closeMenu = document.getElementById('closeMenu');
     const mobileMenu = document.getElementById('mobileMenu');
+    const navLinks = document.querySelectorAll('.mobile-nav-link');
 
-    if (menuToggle && closeMenu && mobileMenu) {
+    if (menuToggle && mobileMenu) {
         menuToggle.addEventListener('click', () => {
-            mobileMenu.classList.add('active');
+            mobileMenu.classList.remove('translate-x-full');
+            mobileMenu.classList.add('translate-x-0');
             document.body.style.overflow = 'hidden';
         });
+    }
 
+    if (closeMenu && mobileMenu) {
         closeMenu.addEventListener('click', () => {
-            mobileMenu.classList.remove('active');
+            mobileMenu.classList.remove('translate-x-0');
+            mobileMenu.classList.add('translate-x-full');
             document.body.style.overflow = '';
         });
+    }
 
-        mobileMenu.querySelectorAll('.mobile-nav-link').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.remove('active');
-                document.body.style.overflow = '';
-            });
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            mobileMenu.classList.remove('translate-x-0');
+            mobileMenu.classList.add('translate-x-full');
+            document.body.style.overflow = '';
         });
-    }
-
-    // --- Navbar Scroll Effect ---
-    const nav = document.getElementById('main-nav');
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            nav.classList.add('nav-scrolled');
-        } else {
-            nav.classList.remove('nav-scrolled');
-        }
     });
 
-    // --- Hero Parallax Effect ---
-    const heroBg = document.querySelector('.hero-bg');
-    let ticking = false;
+    // Reveal Animations Logic
+    const observerOptions = {
+        threshold: 0.1
+    };
 
-    function updateParallax() {
-        const scrollValue = window.scrollY;
-        if (heroBg) {
-            heroBg.style.transform = `translateY(${scrollValue * 0.4}px) scale(${1 + scrollValue * 0.0005})`;
-        }
-        ticking = false;
-    }
-
-    window.addEventListener('scroll', () => {
-        if (!ticking) {
-            requestAnimationFrame(updateParallax);
-            ticking = true;
-        }
-    });
-
-    // --- Reveal-on-Scroll System ---
-    const revealElements = document.querySelectorAll('.reveal-item, .reveal-text');
-    
-    const revealObserver = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('active');
-                revealObserver.unobserve(entry.target);
+                observer.unobserve(entry.target);
             }
         });
-    }, {
-        threshold: 0.05,
-        rootMargin: '0px 0px -50px 0px'
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-text, .reveal-item').forEach(el => {
+        observer.observe(el);
     });
 
-    revealElements.forEach(el => revealObserver.observe(el));
-
-    // --- Hero Entrance Animation ---
-    const heroTexts = document.querySelectorAll('.reveal-text');
-    setTimeout(() => {
-        heroTexts.forEach(text => text.classList.add('active'));
-    }, 300);
+    // Navbar Scroll Effect
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('main-nav');
+        if (window.scrollY > 50) {
+            nav.classList.add('bg-black/80', 'backdrop-blur-md', 'py-4');
+            nav.classList.remove('py-6');
+        } else {
+            nav.classList.remove('bg-black/80', 'backdrop-blur-md', 'py-4');
+            nav.classList.add('py-6');
+        }
+    });
 });
