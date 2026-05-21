@@ -56,10 +56,10 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', () => {
         const nav = document.getElementById('main-nav');
         if (window.scrollY > 50) {
-            nav.classList.add('bg-black/80', 'backdrop-blur-md', 'py-4');
+            nav.classList.add('backdrop-blur-md', 'bg-white/80', 'py-4', 'shadow-sm');
             nav.classList.remove('py-6');
         } else {
-            nav.classList.remove('bg-black/80', 'backdrop-blur-md', 'py-4');
+            nav.classList.remove('backdrop-blur-md', 'bg-white/80', 'py-4', 'shadow-sm');
             nav.classList.add('py-6');
         }
     });
